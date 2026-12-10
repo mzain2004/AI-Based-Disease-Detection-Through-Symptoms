@@ -123,10 +123,10 @@ def comparison_figure(results=None, figure=None):
     colors = [COLOR_ALL, COLOR_GA, COLOR_RANDOM]
     keys = ["all", "ga", "random"]
     panels = [
-        ("clean", "accuracy", "Accuracy (clean test)"),
-        ("partial", "accuracy", "Accuracy (50% symptoms hidden)"),
-        ("partial", "recall", "Macro recall (hidden)"),
-        (None, "num_symptoms", "Number of symptoms"),
+        ("clean", "accuracy", "Accuracy, clean"),
+        ("partial", "accuracy", "Accuracy, 50% hidden"),
+        ("partial", "recall", "Macro recall, 50% hidden"),
+        (None, "num_symptoms", "Symptoms used"),
     ]
     for position, (test, metric, title) in enumerate(panels, start=1):
         ax = figure.add_subplot(2, 2, position)
@@ -139,13 +139,17 @@ def comparison_figure(results=None, figure=None):
             else:
                 means.append(row[test][metric] * 100)
                 errors.append(row[test].get(metric + "_std", 0) * 100)
-        bars = ax.bar(labels, means, color=colors, yerr=errors, capsize=4)
-        for bar, value in zip(bars, means):
+        # Error bars only for the random sets (the only approach with several runs)
+        bars = ax.bar(labels, means, color=colors)
+        ax.errorbar([2], [means[2]], yerr=[errors[2]], fmt="none", ecolor="black", capsize=4)
+        for bar, value, error in zip(bars, means, errors):
             text = "%d" % value if test is None else "%.1f" % value
-            ax.text(bar.get_x() + bar.get_width() / 2, value, text,
+            ax.text(bar.get_x() + bar.get_width() / 2, value + error + 1, text,
                     ha="center", va="bottom", fontsize=8)
         if test is not None:
-            ax.set_ylim(0, 110)
+            ax.set_ylim(0, 115)
+        else:
+            ax.set_ylim(0, max(means) * 1.18)
         _style_axes(ax, title, "", "%" if test is not None else "count")
     return figure
 
