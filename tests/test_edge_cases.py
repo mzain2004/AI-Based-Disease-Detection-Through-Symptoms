@@ -8,7 +8,7 @@ import pandas as pd
 
 from src.ai_engine.genetic_algorithm import DEFAULT_SETTINGS, GeneticAlgorithm, validate_settings
 from src.ai_engine.mlp_model import (DiseaseMLP, ModelMismatchError, NoSymptomsError,
-                                     diagnose, load_or_train)
+                                     diagnose, load_model, load_or_train)
 from src.data import loader
 
 
@@ -163,11 +163,11 @@ class TestSettingsAndModelEdgeCases(unittest.TestCase):
             other_symptoms[0] = "renamed_symptom"
             DiseaseMLP().train(split["X_train"], split["y_train"], None, other_symptoms).save(path)
             with self.assertRaises(ModelMismatchError):
-                DiseaseMLP.load(path, split["symptoms"])
+                load_model(path, split["symptoms"])
             model, message = load_or_train(split["X_train"], split["y_train"],
                                            split["symptoms"], path)
             self.assertEqual(message, "Trained new model")
-            self.assertEqual(DiseaseMLP.load(path, split["symptoms"]).symptoms, split["symptoms"])
+            self.assertEqual(load_model(path, split["symptoms"]).symptoms, split["symptoms"])
         finally:
             remove_folder(folder)
 

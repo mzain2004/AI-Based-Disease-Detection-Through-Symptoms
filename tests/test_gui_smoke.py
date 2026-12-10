@@ -15,10 +15,11 @@ except Exception:
     HAS_DISPLAY = False
 
 
-@unittest.skipUnless(HAS_DISPLAY, "no display available")
 class TestGuiSmoke(unittest.TestCase):
 
     def test_window_and_tabs(self):
+        if not HAS_DISPLAY:
+            self.skipTest("no display available")
         from src.gui.app import App
         app = App()
         try:

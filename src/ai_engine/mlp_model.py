@@ -61,6 +61,7 @@ class DiseaseMLP:
         self.feature_idx = None     # indices of the symptom columns used
         self.symptoms = None        # full symptom list of the dataset
         self.train_time = 0.0       # seconds
+        self.classes = None         # disease names, set after training
 
     # ------------------------------------------------------------------
     def train(self, X, y, feature_idx=None, symptoms=None):
@@ -77,11 +78,8 @@ class DiseaseMLP:
         start = time.time()
         self.model.fit(X[:, self.feature_idx], y)     # backpropagation happens here
         self.train_time = time.time() - start
+        self.classes = list(self.model.classes_)     # disease names in output order
         return self
-
-    @property
-    def classes(self):
-        return list(self.model.classes_)
 
     def predict_proba(self, X):
         """Probabilities for each disease. X has all 132 columns."""
@@ -117,21 +115,22 @@ class DiseaseMLP:
         }
         joblib.dump(package, path)
 
-    @classmethod
-    def load(cls, path=DEFAULT_MODEL_PATH, expected_symptoms=None):
-        """Load a saved model. Refuses a model built on a different symptom list."""
-        package = joblib.load(path)
-        if expected_symptoms is not None and package.get("symptoms") != list(expected_symptoms):
-            raise ModelMismatchError("The saved model uses a different symptom list.")
-        if package.get("sklearn_version") != sklearn.__version__:
-            raise ModelMismatchError("The saved model was made with scikit-learn "
-                                     + str(package.get("sklearn_version")))
-        mlp = cls(early_stopping=package["early_stopping"])
-        mlp.model = package["model"]
-        mlp.symptoms = package["symptoms"]
-        mlp.feature_idx = np.array(package["feature_idx"], dtype=int)
-        mlp.train_time = package.get("train_time", 0.0)
-        return mlp
+
+def load_model(path=DEFAULT_MODEL_PATH, expected_symptoms=None):
+    """Load a saved model. Refuses a model built on a different symptom list."""
+    package = joblib.load(path)
+    if expected_symptoms is not None and package.get("symptoms") != list(expected_symptoms):
+        raise ModelMismatchError("The saved model uses a different symptom list.")
+    if package.get("sklearn_version") != sklearn.__version__:
+        raise ModelMismatchError("The saved model was made with scikit-learn "
+                                 + str(package.get("sklearn_version")))
+    mlp = DiseaseMLP(early_stopping=package["early_stopping"])
+    mlp.model = package["model"]
+    mlp.symptoms = package["symptoms"]
+    mlp.feature_idx = np.array(package["feature_idx"], dtype=int)
+    mlp.classes = list(package["classes"])
+    mlp.train_time = package.get("train_time", 0.0)
+    return mlp
 
 
 def load_or_train(X_train, y_train, symptoms, path=DEFAULT_MODEL_PATH):
@@ -141,7 +140,7 @@ def load_or_train(X_train, y_train, symptoms, path=DEFAULT_MODEL_PATH):
     """
     if os.path.isfile(path):
         try:
-            return DiseaseMLP.load(path, symptoms), "Loaded saved model"
+            return load_model(path, symptoms), "Loaded saved model"
         except Exception:
             pass   # wrong symptom list, old version or damaged file: retrain
     mlp = DiseaseMLP().train(X_train, y_train, None, symptoms)
