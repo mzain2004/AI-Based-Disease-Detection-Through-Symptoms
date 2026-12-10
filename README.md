@@ -137,5 +137,5 @@ Every part of the project uses only course topics. See [`docs/course_mapping.md`
 
 - **Data:** the public Kaggle symptom-disease prediction dataset (`Training.csv`, and the description, precautions, medications, diets, workout and symptoms files).
 - **Reference:** an earlier student project on the same dataset was used as a reference for the disease-information lookup and the MLP settings (128-64, ReLU, Adam). Its Flask web app, saved models and leaky data split were not reused.
-- Approved proposal: [`docs/proposal.pdf`](docs/proposal.pdf).
+- Approved proposal: [`docs/proposal.pdf`](docs/proposal.pdf). Presentation slides: [`docs/presentation.pptx`](docs/presentation.pptx).
 - AI tools: Claude (Anthropic) helped write and document the code. The group reviewed it.
