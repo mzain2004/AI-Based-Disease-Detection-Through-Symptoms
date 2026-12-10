@@ -9,6 +9,7 @@ __pycache__/
 # Trained models and saved results (train fresh, never commit)
 models/*.joblib
 models/*.json
+models/test_temp/
 *.pkl
 *.h5
 

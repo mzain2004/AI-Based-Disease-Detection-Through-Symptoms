@@ -1,8 +1,6 @@
 """Edge cases from section 7 of the build plan."""
 
 import os
-import shutil
-import tempfile
 import unittest
 
 import numpy as np
@@ -12,6 +10,28 @@ from src.ai_engine.genetic_algorithm import DEFAULT_SETTINGS, GeneticAlgorithm, 
 from src.ai_engine.mlp_model import (DiseaseMLP, ModelMismatchError, NoSymptomsError,
                                      diagnose, load_or_train)
 from src.data import loader
+
+
+TEMP_DIR = os.path.join(loader.PROJECT_DIR, "models", "test_temp")
+
+
+def make_temp_folder():
+    """An empty scratch folder inside models/ (which git ignores)."""
+    remove_folder(TEMP_DIR)
+    os.makedirs(TEMP_DIR)
+    return TEMP_DIR
+
+
+def remove_folder(folder):
+    if os.path.isdir(folder):
+        for name in os.listdir(folder):
+            os.remove(os.path.join(folder, name))
+        os.rmdir(folder)
+
+
+def copy_file(source, folder):
+    with open(source, "rb") as src, open(os.path.join(folder, os.path.basename(source)), "wb") as dst:
+        dst.write(src.read())
 
 
 class FakeModel:
@@ -82,12 +102,12 @@ class TestDiagnoseEdgeCases(unittest.TestCase):
 class TestFileEdgeCases(unittest.TestCase):
 
     def setUp(self):
-        self.folder = tempfile.mkdtemp()
+        self.folder = make_temp_folder()
         for name in loader.REQUIRED_FILES:
-            shutil.copy(os.path.join(loader.DEFAULT_DATA_DIR, name), self.folder)
+            copy_file(os.path.join(loader.DEFAULT_DATA_DIR, name), self.folder)
 
     def tearDown(self):
-        shutil.rmtree(self.folder)
+        remove_folder(self.folder)
 
     def test_missing_csv(self):
         os.remove(os.path.join(self.folder, "Training.csv"))
@@ -136,7 +156,7 @@ class TestSettingsAndModelEdgeCases(unittest.TestCase):
 
     def test_saved_model_with_different_symptoms_is_ignored(self):
         split = loader.load_split()
-        folder = tempfile.mkdtemp()
+        folder = make_temp_folder()
         try:
             path = os.path.join(folder, "model.joblib")
             other_symptoms = list(split["symptoms"])
@@ -149,7 +169,7 @@ class TestSettingsAndModelEdgeCases(unittest.TestCase):
             self.assertEqual(message, "Trained new model")
             self.assertEqual(DiseaseMLP.load(path, split["symptoms"]).symptoms, split["symptoms"])
         finally:
-            shutil.rmtree(folder)
+            remove_folder(folder)
 
 
 if __name__ == "__main__":
