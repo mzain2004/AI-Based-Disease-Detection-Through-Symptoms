@@ -17,8 +17,8 @@ Semester project for **CS344L Artificial Intelligence Lab**, Air University Mult
 You need **Python 3.11 or newer** (with Tkinter, which the python.org installers include).
 
 ```bash
-git clone https://github.com/mzain2004/ai-disease-detection-ga-mlp.git
-cd ai-disease-detection-ga-mlp
+git clone https://github.com/mzain2004/AI-Based-Disease-Detection-Through-Symptoms.git
+cd AI-Based-Disease-Detection-Through-Symptoms
 python -m venv .venv
 # Windows:      .venv\Scripts\activate
 # macOS/Linux:  source .venv/bin/activate
@@ -139,3 +139,7 @@ Every part of the project uses only course topics. See [`docs/course_mapping.md`
 - **Reference:** an earlier student project on the same dataset was used as a reference for the disease-information lookup and the MLP settings (128-64, ReLU, Adam). Its Flask web app, saved models and leaky data split were not reused.
 - Approved proposal: [`docs/proposal.pdf`](docs/proposal.pdf). Presentation slides: [`docs/presentation.pptx`](docs/presentation.pptx).
 - AI tools: Claude (Anthropic) helped write and document the code. The group reviewed it.
+
+## License
+
+MIT License. See [`LICENSE`](LICENSE).
