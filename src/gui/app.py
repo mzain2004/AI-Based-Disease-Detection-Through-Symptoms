@@ -104,8 +104,11 @@ class App(tk.Tk):
         if hasattr(self, "status_var"):
             self.status_var.set(text)
 
-    def load_data(self, data_dir):
-        """Load CSVs, split them and get a trained model. Returns True on success."""
+    def load_data(self, data_dir, retrain=False):
+        """Load CSVs, split them and get a trained model. Returns True on success.
+
+        retrain=True ignores the saved model (used when the data folder changes).
+        """
         try:
             df, symptoms, diseases = loader.load_dataset(data_dir)
             info = loader.DiseaseInfo(data_dir)
@@ -125,6 +128,8 @@ class App(tk.Tk):
         self.info = info
         self.split = {"X_train": X_train, "X_test": X_test,
                       "y_train": y_train, "y_test": y_test}
+        if retrain and os.path.isfile(DEFAULT_MODEL_PATH):
+            os.remove(DEFAULT_MODEL_PATH)
         self.mlp, self.model_message = load_or_train(X_train, y_train, symptoms)
         accuracy = self.mlp.score(X_test, y_test)
         self.model_message += " (all %d symptoms, test accuracy %.1f%%)" % (
@@ -144,7 +149,7 @@ class App(tk.Tk):
 
     def change_data_folder(self, data_dir):
         """Called by the Data tab. Reloads everything and refreshes the tabs."""
-        if not self.load_data(data_dir):
+        if not self.load_data(data_dir, retrain=True):
             return False
         for tab in (self.diagnose_tab, self.ga_tab, self.compare_tab, self.data_tab):
             tab.refresh()
