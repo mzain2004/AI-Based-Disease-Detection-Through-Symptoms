@@ -114,9 +114,11 @@ class GALabTab(ttk.Frame):
         self.kept_var = tk.StringVar()
         self.state_var = tk.StringVar()
         for column, var in enumerate([self.gen_var, self.best_var, self.acc_var,
-                                      self.kept_var, self.state_var]):
+                                      self.kept_var]):
             ttk.Label(numbers, textvariable=var, style="Big.TLabel").grid(
-                row=0, column=column, sticky="w", padx=(0, 14))
+                row=0, column=column, sticky="w", padx=(0, 18))
+        ttk.Label(numbers, textvariable=self.state_var).grid(
+            row=1, column=0, columnspan=4, sticky="w")
 
         middle = ttk.Frame(right)
         middle.grid(row=1, column=0, sticky="nsew", pady=(PAD, 0))
