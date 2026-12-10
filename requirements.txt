@@ -1,0 +1,6 @@
+# Pinned versions tested with Python 3.13 (Python 3.11 or newer needed).
+numpy==2.5.3
+pandas==3.0.5
+matplotlib==3.11.2
+scikit-learn==1.10.0
+joblib==1.6.0
